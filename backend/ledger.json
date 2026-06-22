@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "network": "donation-channel",
+    "chaincode": "DonationContract",
+    "createdAt": "2026-06-18T06:22:52.323Z"
+  },
+  "worldState": {
+    "donations": {
+      "1": {
+        "donationID": "1",
+        "donorID": "1",
+        "campaignID": "2",
+        "amount": 4000,
+        "donationDate": "2026-06-18",
+        "status": "REFUNDED",
+        "txHash": "0xe113d72eec74bc51b68de0d4f0a482c2403ce0657207e10735f9395738c0d61f",
+        "beneficiaryID": null,
+        "distributionProof": null,
+        "refundReason": "vvgfrf",
+        "createdAt": "2026-06-18T08:23:27.939Z",
+        "updatedAt": "2026-06-18T08:24:23.892Z",
+        "history": [
+          {
+            "status": "PLEDGED",
+            "at": "2026-06-18T08:23:27.939Z",
+            "by": "Org1"
+          },
+          {
+            "status": "RECEIVED",
+            "at": "2026-06-18T08:23:35.461Z",
+            "by": "Org1"
+          },
+          {
+            "status": "REFUNDED",
+            "at": "2026-06-18T08:24:23.892Z",
+            "by": "Org1",
+            "reason": "vvgfrf"
+          }
+        ]
+      }
+    }
+  },
+  "transactions": [
+    {
+      "txID": "198669414cc42325",
+      "txHash": "31a1652ec883a5dd3ab160dddbd660bd434a85d15a77927fd97b2139a2ab7c02",
+      "previousTxHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "type": "CREATE_DONATION",
+      "donationID": "1",
+      "callerOrg": "Org1",
+      "timestamp": "2026-06-18T08:23:27.939Z",
+      "data": {
+        "donorID": "1",
+        "campaignID": "2",
+        "amount": 4000,
+        "status": "PLEDGED",
+        "txHash": "0xe113d72eec74bc51b68de0d4f0a482c2403ce0657207e10735f9395738c0d61f"
+      }
+    },
+    {
+      "txID": "c6ecc12dc91fe6e5",
+      "txHash": "60084c901182e00ff25e2a9f1e1b7b8b31ae23a371456fbe1f3374f701ea5eec",
+      "previousTxHash": "31a1652ec883a5dd3ab160dddbd660bd434a85d15a77927fd97b2139a2ab7c02",
+      "type": "CONFIRM_DONATION",
+      "donationID": "1",
+      "callerOrg": "Org1",
+      "timestamp": "2026-06-18T08:23:35.461Z",
+      "data": {
+        "status": "RECEIVED"
+      }
+    },
+    {
+      "txID": "e4e9c5eb7efac86b",
+      "txHash": "b75e5f198743b8081a4e24bbd8f8516de15260dc1d25fd320047f9d8a4ef31a1",
+      "previousTxHash": "60084c901182e00ff25e2a9f1e1b7b8b31ae23a371456fbe1f3374f701ea5eec",
+      "type": "REFUND_DONATION",
+      "donationID": "1",
+      "callerOrg": "Org1",
+      "timestamp": "2026-06-18T08:24:23.892Z",
+      "data": {
+        "refundReason": "vvgfrf",
+        "status": "REFUNDED"
+      }
+    }
+  ]
+}

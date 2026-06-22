@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-org="Org1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerAid — Blockchain Donation Tracking</title>
+  <meta name="description" content="Enterprise donation tracking on a simulated Hyperledger Fabric ledger." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Prism.js for JSON syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============================ TOP BAR ============================ -->
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation menu">
+        <i data-lucide="menu"></i>
+      </button>
+
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+        <div>
+          <div class="brand-name">LedgerAid</div>
+          <div class="brand-chan">donation-channel</div>
+        </div>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <!-- Organization segmented switcher -->
+      <div class="org-switch tip" id="orgSwitch" role="group" aria-label="Acting organization"
+           data-tip="Switch the acting organization">
+        <span class="org-switch-thumb" aria-hidden="true"></span>
+        <button class="org-opt" data-org="Org1" aria-pressed="true">
+          <i data-lucide="heart-handshake"></i>
+          <span>Org1 <span class="org-role">Issuer</span></span>
+        </button>
+        <button class="org-opt" data-org="Org2" aria-pressed="false">
+          <i data-lucide="search-check"></i>
+          <span>Org2 <span class="org-role">Auditor</span></span>
+        </button>
+      </div>
+
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <i data-lucide="moon"></i>
+      </button>
+    </header>
+
+    <!-- ============================ SIDEBAR ============================ -->
+    <aside class="sidebar" id="sidebar" aria-label="Operations navigation">
+      <div class="nav-group-label">Lifecycle Actions</div>
+      <button class="nav-item active" data-section="create" data-group="Lifecycle">
+        <i data-lucide="plus-circle"></i> <span>Create Donation</span>
+      </button>
+      <button class="nav-item" data-section="confirm" data-group="Lifecycle">
+        <i data-lucide="check-circle-2"></i> <span>Confirm</span>
+      </button>
+      <button class="nav-item" data-section="allocate" data-group="Lifecycle">
+        <i data-lucide="git-fork"></i> <span>Allocate</span>
+      </button>
+      <button class="nav-item" data-section="distribute" data-group="Lifecycle">
+        <i data-lucide="truck"></i> <span>Distribute</span>
+      </button>
+      <button class="nav-item" data-section="refund" data-group="Lifecycle">
+        <i data-lucide="undo-2"></i> <span>Refund</span>
+      </button>
+
+      <div class="nav-group-label">Audit &amp; Query</div>
+      <button class="nav-item" data-section="query" data-group="Audit">
+        <i data-lucide="search"></i> <span>Query</span>
+      </button>
+      <button class="nav-item" data-section="verify" data-group="Audit">
+        <i data-lucide="badge-check"></i> <span>Verify</span>
+      </button>
+      <button class="nav-item" data-section="viewall" data-group="Audit">
+        <i data-lucide="table-2"></i> <span>View All</span>
+      </button>
+
+      <div class="sidebar-foot">
+        <div class="role-chip">
+          <span class="role-avatar" id="roleAvatar"><i data-lucide="user-round"></i></span>
+          <div>
+            <div class="role-name" id="roleName">Charity Org</div>
+            <div class="role-sub" id="roleSub">Org1 · Issuer</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ============================= MAIN ============================= -->
+    <main class="main" id="main">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span id="crumbGroup">Lifecycle Actions</span>
+        <i data-lucide="chevron-right"></i>
+        <span class="crumb-current" id="crumbSection">Create Donation</span>
+      </nav>
+
+      <!-- ===================== CREATE ===================== -->
+      <section class="panel active" id="panel-create" role="tabpanel" aria-label="Create donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Create Donation</h1>
+            <p class="page-sub">
+              Record a new donation pledge on the ledger.
+              <span class="transition-pill"><i data-lucide="arrow-right"></i> None → PLEDGED</span>
+            </p>
+          </div>
+          <button class="btn btn-subtle" data-sample="create">
+            <i data-lucide="wand-2"></i> Generate Sample Data
+          </button>
+        </div>
+
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="file-text"></i> Donation Details</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="create-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">Unique identifier for this donation.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Donor ID <span class="req"></span></label>
+              <input type="text" id="create-donorID" placeholder="DONOR-001" autocomplete="off" />
+              <span class="hint">Reference to the registered donor.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donor ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Campaign ID <span class="req"></span></label>
+              <input type="text" id="create-campaignID" placeholder="CAMP-001" autocomplete="off" />
+              <span class="hint">Campaign this donation supports.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Campaign ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Amount (USD) <span class="req"></span></label>
+              <input type="number" id="create-amount" placeholder="500" min="1" />
+              <span class="hint">Must be a positive amount.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Enter an amount greater than 0.</span>
+            </div>
+            <div class="field">
+              <label>Donation Date <span class="req"></span></label>
+              <input type="date" id="create-donationDate" />
+              <span class="hint">Date the pledge was made.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation date is required.</span>
+            </div>
+            <div class="field">
+              <label>Transaction Hash</label>
+              <div class="input-row">
+                <input type="text" id="create-txHash" placeholder="Auto-generated on submit" readonly />
+                <button class="btn btn-ghost" id="genHashBtn" type="button">
+                  <i data-lucide="hash"></i> Generate
+                </button>
+              </div>
+              <span class="hint">Mock SHA-256 hash (informational).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="create">
+            <i data-lucide="send"></i> Submit to Ledger
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CONFIRM ===================== -->
+      <section class="panel" id="panel-confirm" role="tabpanel" aria-label="Confirm donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Confirm Donation</h1>
+            <p class="page-sub">
+              Confirm that pledged funds have been received.
+              <span class="transition-pill"><i data-lucide="arrow-right"></i> PLEDGED → RECEIVED</span>
+            </p>
+          </div>
+          <button class="btn btn-subtle" data-sample="confirm">
+            <i data-lucide="wand-2"></i> Generate Sample Data
+          </button>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="check-circle-2"></i> Target Donation</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="confirm-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">The pledged donation to confirm.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="confirm">
+            <i data-lucide="check"></i> Confirm Funds Received
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== ALLOCATE ===================== -->
+      <section class="panel" id="panel-allocate" role="tabpanel" aria-label="Allocate donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Allocate Donation</h1>
+            <p class="page-sub">
+              Assign received funds to a beneficiary.
+              <span class="transition-pill"><i data-lucide="arrow-right"></i> RECEIVED → ALLOCATED</span>
+            </p>
+          </div>
+          <button class="btn btn-subtle" data-sample="allocate">
+            <i data-lucide="wand-2"></i> Generate Sample Data
+          </button>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="git-fork"></i> Allocation</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="allocate-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">The received donation to allocate.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Beneficiary ID <span class="req"></span></label>
+              <input type="text" id="allocate-beneficiaryID" placeholder="BENE-001" autocomplete="off" />
+              <span class="hint">Recipient of the allocated funds.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Beneficiary ID is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="allocate">
+            <i data-lucide="git-fork"></i> Allocate to Beneficiary
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== DISTRIBUTE ===================== -->
+      <section class="panel" id="panel-distribute" role="tabpanel" aria-label="Distribute donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Distribute Donation</h1>
+            <p class="page-sub">
+              Record final distribution with a proof of delivery.
+              <span class="transition-pill"><i data-lucide="arrow-right"></i> ALLOCATED → DISTRIBUTED</span>
+            </p>
+          </div>
+          <button class="btn btn-subtle" data-sample="distribute">
+            <i data-lucide="wand-2"></i> Generate Sample Data
+          </button>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="truck"></i> Distribution</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="distribute-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">The allocated donation to distribute.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Distribution Proof <span class="req"></span></label>
+              <input type="text" id="distribute-proof" placeholder="receipt-2026-001 / IPFS CID" autocomplete="off" />
+              <span class="hint">Receipt reference or document hash (stored hashed).</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Distribution proof is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="distribute">
+            <i data-lucide="truck"></i> Mark as Distributed
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== REFUND ===================== -->
+      <section class="panel" id="panel-refund" role="tabpanel" aria-label="Refund donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Refund Donation</h1>
+            <p class="page-sub">
+              Refund a donation not yet allocated.
+              <span class="transition-pill"><i data-lucide="arrow-right"></i> PLEDGED / RECEIVED → REFUNDED</span>
+            </p>
+          </div>
+          <button class="btn btn-subtle" data-sample="refund">
+            <i data-lucide="wand-2"></i> Generate Sample Data
+          </button>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="undo-2"></i> Refund Request</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="refund-donationID" placeholder="DON-2048" autocomplete="off" />
+              <span class="hint">The donation to refund.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+            <div class="field">
+              <label>Refund Reason <span class="req"></span></label>
+              <input type="text" id="refund-reason" placeholder="Donor requested cancellation" autocomplete="off" />
+              <span class="hint">Mandatory justification, recorded on-chain.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Refund reason is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="refund">
+            <i data-lucide="undo-2"></i> Process Refund
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== QUERY ===================== -->
+      <section class="panel" id="panel-query" role="tabpanel" aria-label="Query donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Query Donation</h1>
+            <p class="page-sub">
+              Read the current ledger state for a donation.
+              <span class="access-tag"><i data-lucide="users"></i> Org1 &amp; Org2</span>
+            </p>
+          </div>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="search"></i> Lookup</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="query-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">Read-only — no state change.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="query">
+            <i data-lucide="search"></i> Query Ledger
+          </button>
+        </div>
+        <div id="query-result"></div>
+      </section>
+
+      <!-- ===================== VERIFY ===================== -->
+      <section class="panel" id="panel-verify" role="tabpanel" aria-label="Verify donation">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Verify Donation</h1>
+            <p class="page-sub">
+              Auditor verification with full audit trail.
+              <span class="access-tag"><i data-lucide="search-check"></i> Org2 only</span>
+            </p>
+          </div>
+        </div>
+        <div class="card card-section">
+          <div class="card-section-label"><i data-lucide="badge-check"></i> Audit Lookup</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Donation ID <span class="req"></span></label>
+              <input type="text" id="verify-donationID" placeholder="DON-1024" autocomplete="off" />
+              <span class="hint">Returns validity and complete transaction history.</span>
+              <span class="error-text"><i data-lucide="alert-circle"></i> Donation ID is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" data-action="verify">
+            <i data-lucide="badge-check"></i> Audit &amp; Verify
+          </button>
+        </div>
+        <div id="verify-result"></div>
+      </section>
+
+      <!-- ===================== VIEW ALL ===================== -->
+      <section class="panel" id="panel-viewall" role="tabpanel" aria-label="View all donations">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Ledger Explorer</h1>
+            <p class="page-sub">
+              World state and immutable transaction log.
+              <span class="access-tag"><i data-lucide="users"></i> Org1 &amp; Org2</span>
+            </p>
+          </div>
+          <button class="btn btn-ghost" id="refreshAll">
+            <i data-lucide="refresh-cw"></i> Refresh
+          </button>
+        </div>
+
+        <!-- Filter toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="tableSearch" placeholder="Search by donation ID, donor, or campaign…" aria-label="Search donations" />
+          </div>
+          <div class="filter-chips" id="statusFilters" role="group" aria-label="Filter by status">
+            <button class="fchip active" data-status="ALL"><span>All</span></button>
+            <button class="fchip" data-status="PLEDGED"><span class="fchip-dot" style="background:var(--st-pledged)"></span>Pledged</button>
+            <button class="fchip" data-status="RECEIVED"><span class="fchip-dot" style="background:var(--st-received)"></span>Received</button>
+            <button class="fchip" data-status="ALLOCATED"><span class="fchip-dot" style="background:var(--st-allocated)"></span>Allocated</button>
+            <button class="fchip" data-status="DISTRIBUTED"><span class="fchip-dot" style="background:var(--st-distributed)"></span>Distributed</button>
+            <button class="fchip" data-status="REFUNDED"><span class="fchip-dot" style="background:var(--st-refunded)"></span>Refunded</button>
+          </div>
+        </div>
+
+        <!-- Donations table -->
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="data-table" id="donationsTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-col="donationID"><span class="th-inner">Donation ID <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                  <th class="sortable" data-col="donorID"><span class="th-inner">Donor <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                  <th class="sortable" data-col="campaignID"><span class="th-inner">Campaign <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                  <th class="sortable" data-col="amount"><span class="th-inner">Amount <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                  <th class="sortable" data-col="status"><span class="th-inner">Status <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                  <th>Tx Hash</th>
+                  <th class="sortable" data-col="updatedAt"><span class="th-inner">Last Updated <i data-lucide="chevrons-up-down" class="sort-ico"></i></span></th>
+                </tr>
+              </thead>
+              <tbody id="donationsBody">
+                <!-- rows injected -->
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination">
+            <span id="pageInfo">0 donations</span>
+            <div class="pg-controls">
+              <button class="pg-btn" id="pgPrev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button>
+              <span id="pageNum" class="mono">1</span>
+              <button class="pg-btn" id="pgNext" aria-label="Next page"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction timeline -->
+        <h2 class="card-section-label" style="margin-top:34px;">
+          <i data-lucide="git-commit-horizontal"></i> Transaction Log
+        </h2>
+        <div id="txTimeline"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== TRANSACTION OUTPUT DRAWER ===================== -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-label="Transaction output" aria-modal="false">
+    <div class="drawer-head">
+      <div class="drawer-head-top">
+        <h2><i data-lucide="terminal"></i> Transaction Output</h2>
+        <button class="icon-btn" id="drawerClose" aria-label="Close transaction output">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="result-flag ok" id="resultFlag">
+        <span class="rf-ico"><i data-lucide="check"></i></span>
+        <div>
+          <div class="rf-title" id="rfTitle">Success</div>
+          <div class="rf-sub" id="rfSub">Operation completed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" data-dtab="summary" role="tab">Summary</button>
+      <button class="drawer-tab" data-dtab="raw" role="tab">Raw Response</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Summary pane -->
+      <div class="drawer-pane active" id="pane-summary">
+        <div class="impact-grid" id="impactGrid">
+          <div class="impact">
+            <div class="imp-k">World State</div>
+            <div class="imp-v" id="impWorld">—</div>
+          </div>
+          <div class="impact">
+            <div class="imp-k">Transaction Log</div>
+            <div class="imp-v" id="impLog">—</div>
+          </div>
+          <div class="impact full">
+            <div class="imp-k">Block Hash</div>
+            <div class="imp-v hash" id="impHash">—</div>
+          </div>
+        </div>
+        <div class="summary-list" id="summaryList"></div>
+      </div>
+
+      <!-- Raw JSON pane -->
+      <div class="drawer-pane" id="pane-raw">
+        <div class="json-toolbar">
+          <button class="btn btn-subtle" id="copyJson"><i data-lucide="copy"></i> Copy all</button>
+        </div>
+        <pre class="json-viewer"><code class="language-json" id="rawJson">{}</code></pre>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toasts -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Libraries (CDN) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>

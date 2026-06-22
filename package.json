@@ -1,0 +1,15 @@
+{
+  "name": "donation-tracking-system",
+  "version": "1.0.0",
+  "description": "Blockchain-Based Donation Tracking System — simulated Hyperledger Fabric (BCI3353)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "simulate": "node simulation/test-simulation.js"
+  },
+  "author": "ALKAF MOAHAMMED ABDULQADER ABDULLAH (CB22162)",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}
